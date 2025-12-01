@@ -1,0 +1,125 @@
+x: DB 0
+y: DB 0
+delay: DB 0
+mx: DB 0
+a: DB 0
+d: DB 0
+s: DB 0
+color: DB 0
+end: DB 0
+cnt: DB 0
+res: DB 0
+
+start:
+    GPU_CLEAR
+    LDI 1
+    STA x
+    LDI 5
+    STA y
+
+    LDI 10
+    STA mx
+
+    LDI 97
+    STA a
+    LDI 100
+    STA d
+    LDI 115
+    STA s
+    LDI 32
+    STA end
+
+    LDI 6
+    STA res
+
+loop:
+    IN_CLR
+    GPU_COLOR 0x00
+    GPU_DRW_PX x,y
+    LDA x
+    INC
+    STA x
+    IN
+    CMP a
+    JZ in_a
+    CMP d
+    JZ in_d
+    CMP s
+    JZ in_s
+draw:
+    GPU_COLOR 0xFF
+    GPU_DRW_PX x,y
+    delay_loop:
+        LDA delay
+        INC
+        CMP mx
+        JZ delay_loop
+        LDA x
+        CMP end
+        JNZ loop
+        LDA cnt
+        INC
+        STA cnt
+        CMP res
+        JZ win
+        LDI 1
+        STA x
+        LDI 7
+        STA y
+        JMP loop
+
+in_a:
+    NOP
+    NOP
+    NOP
+    LDA y
+    DEC
+    STA y
+    JMP draw
+
+in_d:
+    NOP
+    NOP
+    NOP
+    LDA y
+    INC
+    STA y
+    JMP draw
+
+in_s:
+    NOP
+    NOP
+    NOP
+    LDA end
+    STA x
+    GPU_COLOR 0xFF
+    GPU_DRW_PX x,y
+    LDI 0
+    STA x
+    LDI 7
+    STA y
+    JMP loop
+
+win:
+    IN_CLR
+    LDI 0
+    STA delay
+    delay_lp:
+        LDA delay
+        INC
+        CMP mx
+        JNZ delay_lp
+    GPU_CLEAR
+    LDI 'w'
+    OUT
+    LDI 'I'
+    OUT
+    LDI 'N'
+    OUT
+    LDI '!'
+    OUT
+inpt_win:
+    IN
+    CMP 0
+    JNZ inpt_win
+    JZ start

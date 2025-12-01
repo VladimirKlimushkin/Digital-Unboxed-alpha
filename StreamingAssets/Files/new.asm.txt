@@ -1,0 +1,3 @@
+JMP 0
+LDI 'l'
+OUT
